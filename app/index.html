@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:"
+    />
+    <title>PdfEdit</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <button id="homeBtn" class="brand" type="button">
+        <span class="brand-mark">P</span>
+        <span>PdfEdit</span>
+      </button>
+      <nav id="toolList" aria-label="ツール一覧"></nav>
+      <div class="offline"><i></i>完全オフライン</div>
+    </aside>
+
+    <main>
+      <section id="home" class="home">
+        <p class="eyebrow">LOCAL PDF WORKSPACE</p>
+        <h1>ようこそ、PdfEditへ</h1>
+        <p class="lead">
+          PDFの編集・変換・保護を、このPCの中だけで安全に行えます。
+        </p>
+        <button id="quickOpen" class="primary" type="button">
+          PDFファイルを開く <kbd>Ctrl O</kbd>
+        </button>
+
+        <div class="home-info">
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 3 5 2v4c0 3.5-2.1 6.9-5 8-2.9-1.1-5-4.5-5-8V7l5-2Z"
+              />
+            </svg>
+            <h2>外部送信なし</h2>
+            <p>
+              インターネット通信をアプリ側で遮断し、ファイルを外部サービスへ送りません。
+            </p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 2h10v2h3v18H4V4h3V2Zm2 2v2h6V4H9Zm-3 4v12h12V8H6Zm2 3h8v2H8v-2Zm0 4h8v2H8v-2Z"
+              />
+            </svg>
+            <h2>基本操作</h2>
+            <p>
+              左のツールを選び、ファイルを追加して設定後に「処理を実行」を押します。
+            </p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 5h18v14H3V5Zm2 2v10h14V7H5Zm2 2h2v2H7V9Zm3 0h2v2h-2V9Zm3 0h4v2h-4V9ZM7 13h10v2H7v-2Z"
+              />
+            </svg>
+            <h2>ショートカット</h2>
+            <p>
+              <kbd>Ctrl O</kbd> 開く　<kbd>Ctrl S</kbd> 保存　<kbd>Esc</kbd>
+              ホームへ戻る
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="workspace" class="hidden">
+        <header class="titlebar">
+          <button
+            id="backBtn"
+            class="icon-button"
+            type="button"
+            aria-label="戻る"
+          >
+            ←
+          </button>
+          <div>
+            <p class="eyebrow">WORKSPACE</p>
+            <h1 id="toolName"></h1>
+            <p id="toolDesc"></p>
+          </div>
+        </header>
+
+        <div id="dropZone" class="drop-zone">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 2h8l4 4v16H6V2Zm2 2v16h8V8h-4V4H8Zm2 8h4v2h-4v-2Zm0 4h4v2h-4v-2Z"
+            />
+          </svg>
+          <h2>ファイルをここへドロップ</h2>
+          <p id="fileHint"></p>
+          <button id="pickBtn" class="primary" type="button">
+            ファイルを選択
+          </button>
+        </div>
+
+        <div id="editor" class="editor hidden">
+          <aside class="pages-panel">
+            <div class="panel-head">
+              <b>ページ / ファイル</b
+              ><button id="addBtn" class="mini" type="button">＋</button>
+            </div>
+            <div id="thumbs"></div>
+          </aside>
+          <section class="stage">
+            <div id="canvasWrap">
+              <canvas id="previewCanvas"></canvas>
+              <div id="overlay"></div>
+            </div>
+            <div id="compareView" class="compare-view hidden"></div>
+            <p id="stageHelp">プレビュー上をドラッグして範囲を選択できます。</p>
+          </section>
+          <aside class="options-panel">
+            <b>設定</b>
+            <div id="optionFields"></div>
+            <button id="runBtn" class="primary run" type="button">
+              処理を実行
+            </button>
+          </aside>
+        </div>
+
+        <div id="progress" class="status hidden">
+          <div class="spinner"></div>
+          <h2>処理しています</h2>
+          <p id="progressText"></p>
+          <div class="bar"><i id="progressBar"></i></div>
+        </div>
+        <div id="done" class="status hidden">
+          <div class="check">✓</div>
+          <h2>完了しました</h2>
+          <p id="resultInfo"></p>
+          <button id="saveBtn" class="primary" type="button">
+            保存 <kbd>Ctrl S</kbd>
+          </button>
+          <button id="showBtn" class="secondary hidden" type="button">
+            保存先を表示
+          </button>
+          <button id="continueBtn" class="secondary" type="button">
+            編集に戻る
+          </button>
+        </div>
+        <div id="errorBox" class="error hidden"></div>
+      </section>
+    </main>
+
+    <dialog id="passwordDialog">
+      <form method="dialog">
+        <h2>パスワードが必要です</h2>
+        <p>このPDFを開くためのパスワードを入力してください。</p>
+        <input
+          id="passwordInput"
+          type="password"
+          autocomplete="current-password"
+        />
+        <p id="passwordError" class="dialog-error hidden">
+          パスワードが正しくありません。
+        </p>
+        <div class="dialog-actions">
+          <button value="cancel" class="secondary">キャンセル</button>
+          <button value="ok" class="primary">開く</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="../node_modules/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="../node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js"></script>
+    <script src="../node_modules/tesseract.js/dist/tesseract.min.js"></script>
+    <script src="tools.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
